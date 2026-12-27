@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>把项目放上 GitHub Pages：关于根域名、构建与部署的几条笔记 · Bob 的小站</title>
+  <meta name="description" content="GitHub Pages 用户站点与项目站点的区别，为什么 gghfg.github.io 一开始是 404，以及用 GitHub Actions 自动构建部署、处理大文件限制的经验。">
+  <meta name="author" content="Bob">
+  <meta name="theme-color" content="#f5f0e6">
+  <link rel="canonical" href="https://gghfg.github.io/posts/github-pages.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Bob 的小站">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="把项目放上 GitHub Pages：关于根域名、构建与部署的几条笔记 · Bob 的小站">
+  <meta property="og:description" content="GitHub Pages 用户站点与项目站点的区别，为什么 gghfg.github.io 一开始是 404，以及用 GitHub Actions 自动构建部署、处理大文件限制的经验。">
+  <meta property="og:url" content="https://gghfg.github.io/posts/github-pages.html">
+  <meta property="og:image" content="https://gghfg.github.io/assets/notes-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2026-12-28T02:20:00+08:00">
+  <meta property="article:author" content="Bob">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="Bob 的小站" href="/feed.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('bob-site-theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"></path>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.6 15.2A8.8 8.8 0 0 1 8.8 3.4a8.5 8.5 0 1 0 11.8 11.8z"></path>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16"></path>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"></path>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14m-6-6 6 6-6 6"></path>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"></circle>
+      <path d="M12 7.5V12l3 2"></path>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="M19 12H5m6 6-6-6 6-6"></path>
+    </symbol>
+    <symbol id="i-rss" viewBox="0 0 24 24">
+      <circle cx="5.5" cy="18.5" r="1.6" fill="currentColor" stroke="none"></circle>
+      <path d="M4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15"></path>
+    </symbol>
+  </svg>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="Bob 的小站 首页">
+        <span class="brand-mark" aria-hidden="true">B<span>.</span></span>
+        <span class="brand-copy"><strong>Bob 的小站</strong><small>NOTES &amp; PROJECTS</small></span>
+      </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a href="/">首页</a>
+        <a href="/posts.html" class="is-active" aria-current="page">文章</a>
+        <a href="/projects.html">项目</a>
+        <a href="/about.html">关于</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="切换深浅主题" title="切换深浅主题">
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+      </button>
+      <a class="icon-btn gh-link" href="https://github.com/gghfg" target="_blank" rel="noopener" aria-label="访问 GitHub @gghfg" title="GitHub @gghfg">
+        <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
+      </a>
+      <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
+        <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"></use></svg>
+        <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-progress" id="readingProgress" aria-hidden="true"><span></span></div>
+  <main id="main">
+    <article class="article wrap">
+      <header class="article-header">
+        <a class="back-link" href="/posts.html"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>全部文章</a>
+        <div class="article-meta">
+          <span class="meta-category">笔记</span>
+          <time datetime="2026-12-28">2026 年 12 月 28 日</time>
+          <span>·</span>
+          <span>5 分钟阅读</span>
+        </div>
+        <h1>把项目放上 GitHub Pages：<br>根域名、构建与部署的几条笔记</h1>
+        <p class="article-lede">把项目推上 GitHub 之后，链接不一定马上能打开。项目页、用户页、构建方式和仓库限制各有各的规则。这篇笔记记录这次把几个站点部署到 GitHub Pages 时确认过的几件事。</p>
+        <ul class="tag-list"><li>GitHub Pages</li><li>GitHub Actions</li><li>静态站点</li><li>部署</li></ul>
+      </header>
+
+      <figure class="article-hero">
+        <img src="/assets/notes-cover.svg" alt="GitHub Pages 笔记封面：一扇浏览器窗口，里面写着 build → deploy → share" width="1280" height="800">
+        <figcaption>从 git push 到自动构建、发布，一条流程可以省掉很多重复操作</figcaption>
+      </figure>
+
+      <div class="article-layout">
+        <div class="prose article-body">
+          <p>在把帧压和小鹤双拼练习部署上线之后，我随手打开 <code>https://gghfg.github.io/</code>，结果看到的是 404。项目页明明都能访问，根地址却是空的。顺着这个问题查下去，发现 GitHub Pages 其实把站点分成了两类，之后的构建和发布方式也值得记下来。</p>
+
+          <h2 id="root-blank">为什么根地址一开始是空白</h2>
+          <p>GitHub Pages 有两种站点：</p>
+          <ul>
+            <li><strong>用户站点</strong>：仓库名必须是 <code>&lt;用户名&gt;.github.io</code>，对应根域名 <code>https://&lt;用户名&gt;.github.io/</code>。每个账号只有一个，仓库名是固定的。</li>
+            <li><strong>项目站点</strong>：任意其他仓库都可以开启 Pages，地址是 <code>https://&lt;用户名&gt;.github.io/&lt;仓库名&gt;/</code>，也就是根域名下的一个子路径。</li>
+          </ul>
+          <p>帧压和小鹤双拼练习都是项目站点，所以它们只占据 <code>/framepress/</code> 和 <code>/sppractice/</code> 两个子路径。如果账号里没有名为 <code>gghfg.github.io</code> 的用户站点仓库，根地址就没有内容可返回。GitHub 不会拿某个项目页去自动填充根域名，也不会自动生成一个导航页。</p>
+          <p>解决方式很直接：新建一个名为 <code>gghfg.github.io</code> 的仓库，把它发布为 Pages，根地址就归它了。原来的两个项目页不需要搬家，用户站点和项目站点可以同时存在。这也正好给了我一个理由，把根地址做成现在的这个小博客：统一的项目入口、几篇文章和一个关于页。</p>
+          <div class="callout">
+            <strong>一句话记住</strong>
+            <p>仓库名就是路径。<code>gghfg.github.io/仓库名/</code> 是项目页，<code>gghfg.github.io/</code> 只属于名为 <code>gghfg.github.io</code> 的用户站点仓库。</p>
+          </div>
+
+          <h2 id="actions">用 GitHub Actions 构建和发布</h2>
+          <p>GitHub Pages 现在支持直接从 Actions 部署，不必再把构建产物塞进 <code>gh-pages</code> 分支或者 <code>docs/</code> 目录。三个仓库用的都是同一套方式：先在一个 job 里构建并上传 Pages artifact，再在另一个 job 里部署。</p>
+          <ol>
+            <li>在仓库的 <strong>Settings → Pages → Build and deployment</strong> 里，把 Source 设为 <strong>GitHub Actions</strong>。这一步只需要做一次。</li>
+            <li>在工作流里申请 <code>pages: write</code> 与 <code>id-token: write</code> 权限，否则部署步骤会被拒绝。</li>
+            <li>构建完成后，用 <code>actions/upload-pages-artifact</code> 上传输出目录，例如 Vite 的 <code>dist</code> 或博客的 <code>_site</code>。</li>
+            <li>在独立的 deploy job 里使用 <code>actions/deploy-pages</code>，并把环境设为 <code>github-pages</code>。</li>
+          </ol>
+          <p>以这个小博客为例，工作流的核心部分大概是这样：</p>
+          <pre><code>permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/build.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/deploy-pages@v4</code></pre>
+          <p>有了这套流程，之后每次推送到 <code>main</code> 都会自动构建并发布，不需要在本地生成产物再手动提交。对于小鹤双拼练习，构建就是 <code>npm ci</code> 加 <code>npm run build</code>；对于帧压的在线版，则是复制共享界面和 ffmpeg.wasm 运行文件，再发布静态站点。</p>
+
+          <h2 id="limits">100 MB 的文件限制与其他坑</h2>
+          <p>这次还遇到一个很实际的问题：GitHub 对普通 Git 仓库中的单个文件有 100 MB 的硬性限制，而帧压本地版需要的 FFmpeg 可执行文件每个约 105 MB。它们不能直接提交进仓库，即使删除后重新提交，历史里的对象仍然会阻止推送。</p>
+          <p>处理办法是只提交源码和许可证，把可执行文件留在本地并加入 <code>.gitignore</code>；启动脚本检测到缺少 FFmpeg 时，会自动调用一个准备脚本下载一次运行环境。这样从仓库克隆出来的目录仍然可以一键启动，只是第一次需要联网。在线版本身则完全不依赖这些本地可执行文件，它使用的是从 npm 安装的 ffmpeg.wasm。</p>
+          <p>另外几个容易忽略的细节：</p>
+          <ul>
+            <li>Vite 项目部署到项目子路径时，需要把 <code>base</code> 设为 <code>'./'</code> 或完整的子路径，否则资源会去错误的位置加载。</li>
+            <li><code>node_modules</code>、构建输出目录和临时测试目录都应该写进 <code>.gitignore</code>，不要提交进仓库。</li>
+            <li>如果使用上传 artifact 的方式，建议只上传组装好的发布目录，而不是仓库根目录，避免把 README、工作流甚至 <code>.git</code> 一起打包。</li>
+            <li>工作流触发路径如果写了 <code>paths</code> 过滤，修改 README 不会触发部署，这是预期行为；改了页面内容或构建配置才会重新发布。</li>
+          </ul>
+
+          <h2 id="checklist">上线前检查清单</h2>
+          <ul>
+            <li>本地执行一次构建，确认输出目录存在且资源路径使用相对路径或正确的前缀。</li>
+            <li>确认仓库是公开的（或者账号套餐允许私有 Pages），并且 Pages 的 Source 已设为 GitHub Actions。</li>
+            <li>检查工作流的权限、触发分支和部署环境名是否完整。</li>
+            <li>推送后在 Actions 页面确认 build 与 deploy 两个 job 都成功，再打开公网地址检查页面与交互。</li>
+            <li>如果是用户站点，仓库名必须是 <code>&lt;用户名&gt;.github.io</code>；如果只想发布项目页，子路径会自动带上仓库名。</li>
+          </ul>
+          <p>把流程理顺之后，发布一个静态站点就变成了很轻的一件事：改内容、推送到 <code>main</code>、等两分钟，链接就更新了。这个博客本身也是这么上线的。</p>
+
+          <div class="article-end">
+            <div class="author-mini">
+              <img src="/assets/avatar.png" alt="" width="42" height="42">
+              <div><strong>Bob</strong><span>写代码，也记录折腾。</span></div>
+            </div>
+            <a class="btn btn-small btn-primary" href="https://github.com/gghfg/gghfg.github.io" target="_blank" rel="noopener">查看这个站的源码 <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg></a>
+          </div>
+        </div>
+
+        <aside class="toc" aria-label="文章目录">
+          <p class="toc-label">目录</p>
+          <a href="#root-blank">根地址为什么空白</a>
+          <a href="#actions">用 Actions 发布</a>
+          <a href="#limits">文件限制与细节</a>
+          <a href="#checklist">上线前检查清单</a>
+        </aside>
+      </div>
+
+      <nav class="post-nav" aria-label="继续阅读">
+        <a class="post-nav-link" href="/posts/shuangpin.html"><span>← 上一篇</span><strong>小鹤双拼练习：把键位练成肌肉记忆</strong></a>
+        <a class="post-nav-link next" href="/posts.html"><span>回到列表 →</span><strong>全部文章</strong></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="Bob 的小站 首页">
+        <span class="brand-mark" aria-hidden="true">B<span>.</span></span>
+        <span class="brand-copy"><strong>Bob 的小站</strong><small>NOTES &amp; PROJECTS</small></span>
+      </a>
+      <p>把想法做成工具，把过程写成文章。这里放着我的在线项目、使用说明和一些折腾笔记。</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <p class="footer-label">逛逛</p>
+        <a href="/">首页</a>
+        <a href="/posts.html">文章</a>
+        <a href="/projects.html">项目</a>
+        <a href="/about.html">关于</a>
+      </div>
+      <div>
+        <p class="footer-label">项目</p>
+        <a href="https://gghfg.github.io/framepress/" target="_blank" rel="noopener">帧压 FramePress ↗</a>
+        <a href="https://gghfg.github.io/sppractice/" target="_blank" rel="noopener">小鹤双拼练习 ↗</a>
+        <a href="https://github.com/gghfg" target="_blank" rel="noopener">GitHub @gghfg ↗</a>
+      </div>
+      <div>
+        <p class="footer-label">订阅</p>
+        <a href="/feed.xml">RSS / Atom</a>
+        <a href="/posts/github-pages.html">这个站怎么搭的</a>
+        <a href="/sitemap.xml">站点地图</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 Bob · 用 HTML / CSS / JS 手写</span>
+    <span>托管在 GitHub Pages · 无追踪脚本</span>
+  </div>
+</footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

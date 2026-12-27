@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gghfg.github.io/sitemap.xml

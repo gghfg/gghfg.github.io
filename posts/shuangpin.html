@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小鹤双拼练习：把键位练成肌肉记忆 · Bob 的小站</title>
+  <meta name="description" content="小鹤双拼练习网页的介绍：单字、词组、句子三种模式，键位对照图、盲打提示、屏幕键盘与易错统计，以及 Vue 3 + Vite 的实现与部署。">
+  <meta name="author" content="Bob">
+  <meta name="theme-color" content="#f5f0e6">
+  <link rel="canonical" href="https://gghfg.github.io/posts/shuangpin.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Bob 的小站">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="小鹤双拼练习：把键位练成肌肉记忆 · Bob 的小站">
+  <meta property="og:description" content="小鹤双拼练习网页的介绍：单字、词组、句子三种模式，键位对照图、盲打提示、屏幕键盘与易错统计，以及 Vue 3 + Vite 的实现与部署。">
+  <meta property="og:url" content="https://gghfg.github.io/posts/shuangpin.html">
+  <meta property="og:image" content="https://gghfg.github.io/assets/shuangpin.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2026-12-28T02:10:00+08:00">
+  <meta property="article:author" content="Bob">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="Bob 的小站" href="/feed.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('bob-site-theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"></path>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.6 15.2A8.8 8.8 0 0 1 8.8 3.4a8.5 8.5 0 1 0 11.8 11.8z"></path>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16"></path>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"></path>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14m-6-6 6 6-6 6"></path>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"></circle>
+      <path d="M12 7.5V12l3 2"></path>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="M19 12H5m6 6-6-6 6-6"></path>
+    </symbol>
+    <symbol id="i-rss" viewBox="0 0 24 24">
+      <circle cx="5.5" cy="18.5" r="1.6" fill="currentColor" stroke="none"></circle>
+      <path d="M4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15"></path>
+    </symbol>
+  </svg>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="Bob 的小站 首页">
+        <span class="brand-mark" aria-hidden="true">B<span>.</span></span>
+        <span class="brand-copy"><strong>Bob 的小站</strong><small>NOTES &amp; PROJECTS</small></span>
+      </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a href="/">首页</a>
+        <a href="/posts.html" class="is-active" aria-current="page">文章</a>
+        <a href="/projects.html">项目</a>
+        <a href="/about.html">关于</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="切换深浅主题" title="切换深浅主题">
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+      </button>
+      <a class="icon-btn gh-link" href="https://github.com/gghfg" target="_blank" rel="noopener" aria-label="访问 GitHub @gghfg" title="GitHub @gghfg">
+        <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
+      </a>
+      <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
+        <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"></use></svg>
+        <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-progress" id="readingProgress" aria-hidden="true"><span></span></div>
+  <main id="main">
+    <article class="article wrap">
+      <header class="article-header">
+        <a class="back-link" href="/posts.html"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>全部文章</a>
+        <div class="article-meta">
+          <span class="meta-category">项目</span>
+          <time datetime="2026-12-28">2026 年 12 月 28 日</time>
+          <span>·</span>
+          <span>4 分钟阅读</span>
+        </div>
+        <h1>小鹤双拼练习：<br>把键位练成肌肉记忆</h1>
+        <p class="article-lede">小鹤双拼用两个字母敲出一个汉字。熟练之后输入会变得轻快，但从「记住键位」到「不用想」之间，需要大量有针对性的重复。这个练习页就是为这段路准备的。</p>
+        <ul class="tag-list"><li>小鹤双拼</li><li>Vue 3</li><li>Vite</li><li>打字练习</li></ul>
+      </header>
+
+      <figure class="article-hero">
+        <img src="/assets/shuangpin.webp" alt="小鹤双拼练习网页：上方是单字练习网格与编码提示，下方是带韵母标注的屏幕键盘" width="1280" height="889">
+        <figcaption>小鹤双拼练习网页 · 单字模式与屏幕键盘</figcaption>
+      </figure>
+
+      <div class="article-layout">
+        <div class="prose article-body">
+          <p>我一直觉得双拼是一个很划算的技能：学习成本主要集中在最初的键位记忆，一旦形成肌肉记忆，之后每一次中文输入都会变得轻快。所以当我想给自己做一个练习页时，目标并不是再堆一套课程，而是做一个愿意每天打开敲几分钟的小工具。</p>
+
+          <h2 id="why">为什么专门做一个练习页</h2>
+          <p>我想要的练习体验很具体：打开页面就能开始敲，不需要登录，不用配置；不会的编码可以在旁边看到，熟悉之后可以把提示关掉练盲打；练完能看到速度和正确率，也能知道哪些键最容易出错。</p>
+          <p>小鹤双拼练习网页就是按这些想法做出来的。它把练习内容、键位对照、实时反馈和统计放在同一页，默认直接进入单字模式，按下字母键就开始，按 Esc 换一批题目。</p>
+
+          <h2 id="modes">三种练习模式</h2>
+          <ul>
+            <li><strong>单字模式</strong>：内置三级字库——基础、进阶、全部，分别有 280、539、763 个字，可以从最常用的字开始，逐步加大范围。</li>
+            <li><strong>词组模式</strong>：收录 677 条常用词，按照小鹤的官方词组编码规则自动编码。二字词取首字全码加末字全码，三字词取前两字首码加末字全码，四字及以上取前三字首码加末字首码。例如「谨慎」的编码是 <code>jb uf</code>。</li>
+            <li><strong>句子模式</strong>：收录 50 条日常短句和经典诗词，标点会自动跳过，更适合练连贯的节奏，而不是单个字或词的切换。</li>
+          </ul>
+
+          <h2 id="details">让人愿意多练几轮的小细节</h2>
+          <p>页面右上角有三个可以随时切换的开关和一个统计入口：</p>
+          <ul>
+            <li><strong>提示</strong>：显示每个字的双拼编码，并高亮当前应该按下的下一个键。关掉之后就变成纯盲打训练。</li>
+            <li><strong>拼音</strong>：在汉字上方显示拼音，适合还在建立读音与键位联系的阶段。</li>
+            <li><strong>键盘</strong>：显示完整的屏幕键盘，每个键都标有声母和韵母提示，按键时实时反馈，下方还有小鹤口诀。</li>
+            <li><strong>统计</strong>：记录速度（字/分）、正确率、用时、易错键排行和最近几轮的速度趋势，历史数据保存在浏览器本地，不会上传。</li>
+          </ul>
+          <p>这些开关的状态也会保存在本地：这次选择关掉提示练盲打，下次打开页面时仍然是盲打状态。练完整轮后会弹出结算面板，可以查看本轮成绩、直接再来一轮，或者打开统计看看最近的趋势。</p>
+
+          <h2 id="code">编码规则与实现</h2>
+          <p>打开源码会发现，页面上所有汉字的编码并不是手工标注的，而是在运行时由 <a href="https://github.com/zh-lp/pinyin-pro" target="_blank" rel="noopener">pinyin-pro</a> 先转成拼音，再由 <code>src/lib/xiaohe.js</code> 按规则生成：</p>
+          <ul>
+            <li>声母：<code>zh → v</code>、<code>ch → i</code>、<code>sh → u</code>，其余与键盘字母一致。</li>
+            <li>韵母：27 个复韵母映射到不同字母键，例如 <code>iu → q</code>、<code>uang → l</code>、<code>ian → m</code>。</li>
+            <li>零声母：单字母韵母重复一次（如“啊”是 <code>aa</code>）；双字母照打；三字母取首字母加韵母键。</li>
+            <li>词组：按字数套用不同的取码规则，再到字库里拼出完整编码。</li>
+          </ul>
+          <p>整个页面使用 Vue 3 的 Composition API 与 <code>&lt;script setup&gt;</code> 写成，用 Vite 构建，没有引入 UI 框架。字符弹跳、错误抖动、按键下压、模式切换和弹窗过渡都是纯 CSS 动画。练习记录用 <code>localStorage</code> 保存，所以没有账号，也不需要后端。</p>
+          <pre><code>npm install
+npm run dev      # 本地开发
+npm run build    # 生成 dist/ 静态文件</code></pre>
+          <p><code>vite.config.js</code> 里设置了 <code>base: './'</code>，构建产物全部使用相对资源路径，因此可以放在任意子目录下。这一点对 GitHub Pages 特别重要，因为项目页面的地址是 <code>/sppractice/</code> 而不是网站根目录。</p>
+
+          <h2 id="deploy">怎么打开练一练</h2>
+          <p>现在这个练习页已经部署在 <a href="https://gghfg.github.io/sppractice/" target="_blank" rel="noopener">gghfg.github.io/sppractice/</a>，用电脑或手机浏览器都可以打开，但真正练打字还是建议用带实体键盘的电脑，并在英文输入状态下练习。</p>
+          <p>仓库里配置了 GitHub Actions：推送到 <code>main</code> 后会自动执行 <code>npm ci</code> 和 <code>npm run build</code>，再把 <code>dist</code> 发布到 GitHub Pages。如果你想自己改题库、配色或键位显示，源码在 <a href="https://github.com/gghfg/sppractice" target="_blank" rel="noopener">gghfg/sppractice</a>。</p>
+
+          <div class="article-end">
+            <div class="author-mini">
+              <img src="/assets/avatar.png" alt="" width="42" height="42">
+              <div><strong>Bob</strong><span>写代码，也记录折腾。</span></div>
+            </div>
+            <a class="btn btn-small btn-primary" href="https://gghfg.github.io/sppractice/" target="_blank" rel="noopener">打开小鹤双拼练习 <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+          </div>
+        </div>
+
+        <aside class="toc" aria-label="文章目录">
+          <p class="toc-label">目录</p>
+          <a href="#why">为什么做练习页</a>
+          <a href="#modes">三种练习模式</a>
+          <a href="#details">小细节</a>
+          <a href="#code">编码规则与实现</a>
+          <a href="#deploy">怎么打开练一练</a>
+        </aside>
+      </div>
+
+      <nav class="post-nav" aria-label="继续阅读">
+        <a class="post-nav-link" href="/posts/framepress.html"><span>← 上一篇</span><strong>帧压 FramePress：把视频压缩搬进浏览器</strong></a>
+        <a class="post-nav-link next" href="/posts/github-pages.html"><span>下一篇 →</span><strong>把项目放上 GitHub Pages</strong></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="Bob 的小站 首页">
+        <span class="brand-mark" aria-hidden="true">B<span>.</span></span>
+        <span class="brand-copy"><strong>Bob 的小站</strong><small>NOTES &amp; PROJECTS</small></span>
+      </a>
+      <p>把想法做成工具，把过程写成文章。这里放着我的在线项目、使用说明和一些折腾笔记。</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <p class="footer-label">逛逛</p>
+        <a href="/">首页</a>
+        <a href="/posts.html">文章</a>
+        <a href="/projects.html">项目</a>
+        <a href="/about.html">关于</a>
+      </div>
+      <div>
+        <p class="footer-label">项目</p>
+        <a href="https://gghfg.github.io/framepress/" target="_blank" rel="noopener">帧压 FramePress ↗</a>
+        <a href="https://gghfg.github.io/sppractice/" target="_blank" rel="noopener">小鹤双拼练习 ↗</a>
+        <a href="https://github.com/gghfg" target="_blank" rel="noopener">GitHub @gghfg ↗</a>
+      </div>
+      <div>
+        <p class="footer-label">订阅</p>
+        <a href="/feed.xml">RSS / Atom</a>
+        <a href="/posts/github-pages.html">这个站怎么搭的</a>
+        <a href="/sitemap.xml">站点地图</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 Bob · 用 HTML / CSS / JS 手写</span>
+    <span>托管在 GitHub Pages · 无追踪脚本</span>
+  </div>
+</footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Bob 的小站</title>
+  <subtitle>把想法做成工具，把过程写成文章。</subtitle>
+  <link href="https://gghfg.github.io/feed.xml" rel="self" type="application/atom+xml"/>
+  <link href="https://gghfg.github.io/" rel="alternate" type="text/html"/>
+  <id>https://gghfg.github.io/</id>
+  <updated>2026-12-28T02:30:00+08:00</updated>
+  <author>
+    <name>Bob</name>
+    <uri>https://github.com/gghfg</uri>
+  </author>
+  <entry>
+    <title>帧压 FramePress：把视频压缩搬进浏览器</title>
+    <link href="https://gghfg.github.io/posts/framepress.html" rel="alternate" type="text/html"/>
+    <id>https://gghfg.github.io/posts/framepress.html</id>
+    <published>2026-12-28T02:00:00+08:00</published>
+    <updated>2026-12-28T02:00:00+08:00</updated>
+    <summary>从分辨率、码率到目标文件大小，我怎样把一个视频压缩工具同时做成 Python 本地版和 ffmpeg.wasm 在线版。</summary>
+  </entry>
+  <entry>
+    <title>小鹤双拼练习：把键位练成肌肉记忆</title>
+    <link href="https://gghfg.github.io/posts/shuangpin.html" rel="alternate" type="text/html"/>
+    <id>https://gghfg.github.io/posts/shuangpin.html</id>
+    <published>2026-12-28T02:10:00+08:00</published>
+    <updated>2026-12-28T02:10:00+08:00</updated>
+    <summary>一个用 Vue 3 和 Vite 写的小鹤双拼练习网页：单字、词组、句子三种模式，以及实时键位提示和易错统计。</summary>
+  </entry>
+  <entry>
+    <title>把项目放上 GitHub Pages：关于根域名、构建与部署的几条笔记</title>
+    <link href="https://gghfg.github.io/posts/github-pages.html" rel="alternate" type="text/html"/>
+    <id>https://gghfg.github.io/posts/github-pages.html</id>
+    <published>2026-12-28T02:20:00+08:00</published>
+    <updated>2026-12-28T02:20:00+08:00</updated>
+    <summary>为什么 gghfg.github.io 一开始是空的？项目站点和用户站点有什么区别？如何用 GitHub Actions 把构建和发布自动化。</summary>
+  </entry>
+</feed>
