@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SF6 Steam Presence：把《街霸 6》的当前状态写进 Steam 好友列表 · Bob 的小站</title>
-  <meta name="description" content="菜单里从隆换成嘉米，为什么 Steam 还显示隆？从 v0.1.0 到 v0.6.0，记录选角、段位和启动时机的排查过程，附安装与模板示例。">
+  <meta name="description" content="Steam 好友列表只显示游戏名。SF6 Steam Presence 想告诉好友你正在做什么，而开发中最难的，是判断游戏里的哪个值此刻值得相信。">
   <meta name="author" content="Bob">
   <meta name="theme-color" content="#f5f0e6">
   <link rel="canonical" href="https://gghfg.github.io/posts/sf6-steam-presence.html">
@@ -12,12 +12,12 @@
   <meta property="og:site_name" content="Bob 的小站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:title" content="SF6 Steam Presence：把《街霸 6》的当前状态写进 Steam 好友列表 · Bob 的小站">
-  <meta property="og:description" content="菜单里从隆换成嘉米，为什么 Steam 还显示隆？从 v0.1.0 到 v0.6.0，记录选角、段位和启动时机的排查过程，附安装与模板示例。">
+  <meta property="og:description" content="Steam 好友列表只显示游戏名。SF6 Steam Presence 想告诉好友你正在做什么，而开发中最难的，是判断游戏里的哪个值此刻值得相信。">
   <meta property="og:url" content="https://gghfg.github.io/posts/sf6-steam-presence.html">
   <meta property="og:image" content="https://gghfg.github.io/assets/sf6-presence-cover.svg">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="article:published_time" content="2027-01-03T00:40:00+08:00">
-  <meta property="article:modified_time" content="2027-01-03T01:03:00+08:00">
+  <meta property="article:modified_time" content="2027-01-03T01:20:00+08:00">
   <meta property="article:author" content="Bob">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/atom+xml" title="Bob 的小站" href="/feed.xml">
@@ -108,10 +108,10 @@
           <span class="meta-category">项目</span>
           <time datetime="2027-01-03">2027 年 1 月 3 日</time>
           <span>·</span>
-          <span>10 分钟阅读</span>
+          <span>7 分钟阅读</span>
         </div>
         <h1>SF6 Steam Presence：<br>把《街霸 6》的当前状态写进 Steam 好友列表</h1>
-        <p class="article-lede">打开 Steam 好友列表，看到好友在玩《街头霸王 6》，能知道的事情通常只有一件：他在玩《街头霸王 6》。SF6 Steam Presence 想补全的是后半句——他正在格斗中心、在斗技战场用哪个角色，还是正在训练场练连段。</p>
+        <p class="article-lede">Steam 好友列表只显示你在玩《街头霸王 6》，却不会告诉别人你是在格斗中心等人、在斗技战场排位，还是刚在训练场练完一套连段。SF6 Steam Presence 想补上的就是这一行字。</p>
         <ul class="tag-list"><li>Street Fighter 6</li><li>REFramework</li><li>Steam</li><li>Lua</li><li>C++</li></ul>
       </header>
 
@@ -122,140 +122,56 @@
 
       <div class="article-layout">
         <div class="prose article-body">
-          <p>这篇文章记下了 <a href="https://github.com/gghfg/SF6SteamPresence">SF6 Steam Presence</a> 从只写日志到更新 Steam 好友列表的 17 个版本。想直接用，可以跳到<a href="#install">安装与验证</a>；想知道为什么换了角色还显示上一个人，可以从<a href="#selection">斗技战场的选角问题</a>读起。</p>
+          <p>Steam 好友列表只显示你在玩《街头霸王 6》，却不会告诉别人你是在格斗中心等人、在斗技战场排位，还是刚在训练场练完一套连段。SF6 Steam Presence 想补上的就是这一行字。</p>
+          <p>真正花时间的部分，不是把一段字符串发给 Steam，而是判断游戏里的哪个值，此刻值得相信。这篇文章记录开发过程中几个关键的判断和取舍，不按版本罗列更新内容。</p>
 
-          <h2 id="why">好友列表里多出来的一行字</h2>
-          <p>默认模板覆盖了六个常见位置，好友看到的状态大致是这样：</p>
-          <table>
-            <thead>
-              <tr><th>你在游戏里的位置</th><th>好友看到的状态示例</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>格斗中心</td><td><code>Street Fighter 6 · 格斗中心 · 亚洲 10 号服务器</code></td></tr>
-              <tr><td>斗技战场</td><td><code>Street Fighter 6 · 杰米 · Diamond 3 · 21680 LP</code></td></tr>
-              <tr><td>训练场</td><td><code>Street Fighter 6 · 训练中 · 春丽</code></td></tr>
-              <tr><td>比赛间</td><td><code>Street Fighter 6 · 比赛间 · 2 人</code></td></tr>
-              <tr><td>游历模式</td><td><code>Street Fighter 6 · 正在游玩游历模式</code></td></tr>
-              <tr><td>主菜单或尚未登录</td><td><code>Street Fighter 6</code></td></tr>
-            </tbody>
-          </table>
-          <p>格斗中心显示区域和服务器号，服务器信息还没加载好时只显示「格斗中心」；比赛间显示当前人数，还没进入具体房间时只显示「比赛间」。斗技战场显示当前角色、段位和 LP 或 MR；训练场显示当前训练角色。几个场景各有各的状态，不会把训练角色带到斗技战场。</p>
-          <p>Steam 这一行最多显示约 <strong>63 字节</strong>，中文通常一个字占 3 字节，所以标题必须很短。文字太长时会在完整字符处截断，不会把中文切成乱码。</p>
+          <h2 id="boundary">把「看见什么」和「怎么显示」分开</h2>
+          <p>整个工具只有两部分：一个由 REFramework 加载的 Lua 状态提供器，和一个原生桥接 DLL。前者负责理解游戏，识别当前场景，读取角色、段位、积分等信息，再按模板拼成一行短标题；后者只做一件事，把标题送进 Steam 好友列表里的游戏状态字段。</p>
+          <p>两者之间不直接调用，而是通过一个 JSON 文件交接。这样拆开之后，Lua 部分可以在不启动游戏的情况下用模拟对象测试，模板也可以热更新；原生部分保持很小，只依赖 Steam 的那一个接口。更重要的是，出了问题能很快分辨：标题文件里是错的，说明读取或模板有问题；文件里是对的而好友列表没变，问题就出在发送环节。</p>
+          <p>这个边界也是安全边界。提供器只读游戏数据，不修改存档、段位或比赛结果，也不调用 Steam；桥接不读游戏内存、不挂钩游戏函数，只把字符串交给 Steam。只读让它可以放心地随游戏启动，也让调试时有一个明确的前提：我们只能观察，不能改变游戏。</p>
 
-          <h2 id="how">两个文件，各管一段</h2>
-          <p>安装包里其实只有两个需要放进游戏目录的文件，它们的分工很清楚：</p>
-          <ul>
-            <li><code>reframework/autorun/sf6_presence_probe.lua</code>：Lua 状态提供器。REFramework 自动加载它，读取当前场景和对应信息，按模板生成标题，写到 <code>reframework/data/sf6_presence_current.json</code>，同时负责模板热重载和状态记忆。</li>
-            <li><code>reframework/plugins/SF6SteamPresenceBridge.dll</code>：原生桥接。它不读游戏内存、不挂钩游戏函数，只读取提供器写出的标题，再通过 Steam 的共享连接更新好友列表里的 <code>game_extra_info</code>，并把发送结果写进日志。</li>
-          </ul>
-          <p>提供器不调用 Steam、不发送网络请求，只写 REFramework 日志和 <code>reframework/data/</code> 下的几个 JSON 文件；桥接则只处理「把标题交给 Steam」这一件事。分开之后，场景识别和模板逻辑可以在 Lua 里快速迭代，原生部分保持很小。</p>
-          <h2 id="history">从一条日志到好友列表</h2>
-          <p><strong>v0.1.0 只写日志。</strong>最早我想回答的是：读到的段位到底属于谁？《街霸 6》按角色保存联赛记录。于是我拿同一个角色 ID，分别查段位、积分，再跟联赛列表里的那一行对照。这里就碰到了第一个例外：段位编号 39 虽然大，却表示未定级（New Challenger）。按编号从小到大划分段位，会把新人算进大师组。</p>
-          <p><strong>v0.2.0 开始在本地拼标题。</strong>对局里先用自己的位置找到角色，退出后记住角色 ID，下次启动再查分数。一次重启的日志把这两步之间的时间差记得很清楚：</p>
+          <h2 id="trust">看起来正确的值，可能只是还没加载好</h2>
+          <p>项目刚开始时，我只在日志里打印角色、段位和积分，想确认读到的数据属于谁。一次重启留下了这样的记录：</p>
           <pre><code>02:19:56  恢复上次的角色：杰米
-02:19:58  尚未登录，联赛列表为空，单独查询却返回 New Challenger · 0 LP
+02:19:58  联赛列表为空，单独查询返回 New Challenger · 0 LP
 02:20:22  登录完成，杰米 · Diamond 3 · 21680 LP</code></pre>
-          <p>这次的 39 和上一次不同：连联赛列表都还没加载，查询给的是占位记录。<strong>v0.2.1</strong> 先判断数据是否就绪，再决定要不要显示段位。两次读到同一个数字，一次应该翻译成「未定级」，另一次应该什么都不写。</p>
-          <p><strong>v0.3.0 把场景放在角色前面。</strong>在比赛间里，我一个人开房，读到了 16。那是公开席位数，成员列表里才是实际的 1 人。格斗中心也有类似的时间差：已经能读到 65 人，服务器号却还是 0。所以脚本先按流程类型判断场景，进了中心就写「格斗中心」，等服务器号就绪再补上区域和号码。多人房的人数变化另用模拟数据测试。</p>
-          <p><strong>v0.4.0 接入 Steam，也让模板可以热更新。</strong>此前只要检查本地标题对不对；接上桥接后，还得看 Steam 有没有收到。保留中间的 JSON 文件有个好处：如果好友列表没变，打开它就能分清是 Lua 还没算对，还是标题已经生成、问题出在发送这一步。</p>
-          <p><strong>v0.4.1 解决了重启时的另一个问题。</strong>即使 Lua 不再显示占位段位，硬盘上还留着上一局的完整标题。桥接如果先启动，就可能把昨天的角色再发一遍。于是两边各做一次判断：Lua 在登录前只用 <code>idle</code> 模板；桥接发现标题文件比本次游戏进程还早，就等新文件。</p>
+          <p>同样是段位编号 39，在不同时刻含义并不相同。登录之后，39 表示这个角色确实还没有定级；登录之前，它只是数据尚未初始化的默认值。如果只看到数字就翻译，好友会短暂看到一条并不存在的「未定级、0 LP」。</p>
+          <p>类似的情况后来遇到很多。比赛间里一个人开房，读到的 16 是公开席位数，不是房间人数；格斗中心的服务器号在数据刚出现时还是 0；重启后磁盘上留着上一局的完整标题，桥接如果抢先生效，会把昨天的角色再发一遍；离开训练场后，游戏里的训练对象仍然存在，里面的 P1 不能拿来当作排位角色。</p>
+          <p>这些问题的共同点是：值本身没有报错，甚至格式完全正确，只是时机或含义不对。应对方式也慢慢统一起来——先判断数据是否已经就绪，再决定显示什么；场景先出现，细节等加载好再补充；缺失的部分宁可省略，也不要填 0 或沿用旧值。登录前只显示固定的底线标题；训练角色和对局角色分开记忆；桥接会检查标题文件是否早于本次游戏进程。模板也随之改成按场景配置、支持可选片段，让同一份配置能安静地接受某个值暂时不存在。</p>
 
-          <h2 id="selection">明明换了嘉米，为什么还显示隆？</h2>
-          <p><strong>v0.5.0</strong> 先把训练场的角色单独记下来。离开训练场后，游戏里的训练对象还在，里面的 P1 也还在。用春丽练完连段，不能据此断定接下来就要用春丽排位。角色名也一样：碰到 <code>*176</code> 这样的占位文本，就沿用这个角色 ID 已经确认过的名字。模板也在这一版换成了 v2，可以把分隔符和可选内容写在一起。</p>
-          <p>接下来要做到的是：<strong>只在斗技战场菜单换角色，不打一局，好友列表也能跟着变。</strong>我把验证方法改成了连续切换角色。刚打开菜单时读到隆，只能说明这个值碰巧对了。换成杰米、再换成嘉米，它还跟得上吗？</p>
-          <ul>
-            <li><strong>v0.5.1–v0.5.3：从对局成员查到匹配设置。</strong>v0.5.1 先查己方成员的选角，实测没排队时成员列表可能是空的。v0.5.2 转去看常驻的匹配设置，v0.5.3 又往里找了一层，读到 <code>Fighter</code> 里的角色 ID。初始的隆对了，换人后它却留在原地。</li>
-            <li><strong>v0.5.4–v0.5.6：看看哪些值真的在变。</strong>v0.5.4 开始记录覆盖设置里数值的前后变化。匹配设置始终没出现嘉米，v0.5.5 就回头核对成员列表里哪一项是自己。这次有两项，却都是静态占位值，连「是不是本人」都没有答案。v0.5.6 清掉了误记的隆，改查在线资料里的偏好角色，结果这个菜单里连资料都没加载。</li>
-            <li><strong>v0.5.7–v0.5.9：去看画面上已经换了人的地方。</strong>v0.5.7 扩大到全局战斗设置，切换时仍然没动。既然菜单上已经显示嘉米，负责画出她的界面就得知道她是谁。v0.5.8 转去跟踪活动界面参数，v0.5.9 才把范围缩到菜单在线横幅的 <code>CharacterId</code> 和 <code>favorite_character_id</code>。音效进度和颜色编号也会变，但它们不能用来认人。</li>
-          </ul>
-          <p>后来我把这个操作写进了<a href="https://github.com/gghfg/SF6SteamPresence/blob/v0.6.0/tests/provider_spec.lua#L710-L723">回归测试</a>：模拟横幅先显示嘉米，再切到隆。检查的不是一个孤零零的 ID，而是两次完整的标题，连上一位角色的分数有没有留下都能看出来。</p>
+          <h2 id="selection">最难的一处：菜单已经换了人，数据还没变</h2>
+          <p>真正耗掉最多时间的是斗技战场的选角：玩家只在菜单里切换角色，无需进入对局，Steam 状态也应该跟着变化。这件事比想象中难，因为游戏里有很多「看起来应该对」的字段。</p>
+          <p>最先尝试的是对局成员信息里的己方选角，但没排队时列表可能是空的；接着找到常驻的匹配设置，刚打开菜单能读到初始的隆，换成杰米或嘉米后就停在原地；覆盖设置、在线资料、全局战斗配置、活动界面参数也都追过。它们有的只在特定条件下有值，有的是偏好角色或列表占位，有的整份配置在一个游戏会话里根本不变。更麻烦的是，刚进菜单时这些来源很多都能给出「隆」，这个初始值是对的，于是错误不会立刻暴露。</p>
+          <p>转折点是一个很朴素的观察：菜单上已经画出了嘉米，负责显示她的界面一定知道她是谁。于是不再猜哪个业务对象保存着选角，而是去跟踪真正驱动画面的界面状态。最终找到的是斗技菜单在线横幅里的 <code>CharacterId</code> 和 <code>favorite_character_id</code>。界面里还有音效进度、颜色编号等一堆会变化的值，它们变化得也很勤快，却不能用来认人，所以只保留固定、可信的字段。</p>
+          <p>验证方式也跟着改变：不再只看「初始角色对不对」，而是在菜单里连续切换。回归测试模拟从嘉米切到隆，检查的是两次完整标题，包括上一位角色的分数有没有残留：</p>
           <pre><code>Street Fighter 6 · 嘉米 · Diamond 3 · 22000 LP
 Street Fighter 6 · 隆 · New Challenger</code></pre>
+          <p>这段经历留下一条比具体字段名更耐用的经验：不要只问字段名像不像、初始值对不对，要看它是否真的随操作变化，而且只随正确的操作变化。</p>
 
-          <h2 id="template">把标题改成自己的样子</h2>
-          <p>首次运行后会在游戏目录自动生成 <code>Street Fighter 6\reframework\data\sf6_presence_config.json</code>。它是 UTF-8 JSON，保存后不用重启游戏，通常约 2 秒就会生效。</p>
-          <p>配置按场景分键，每个场景一条模板：</p>
-          <table>
-            <thead>
-              <tr><th>配置键</th><th>对应场景</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><code>battle_hub</code></td><td>格斗中心</td></tr>
-              <tr><td><code>custom_room</code></td><td>比赛间</td></tr>
-              <tr><td><code>world_tour</code></td><td>游历模式</td></tr>
-              <tr><td><code>training</code></td><td>训练场</td></tr>
-              <tr><td><code>fighting_ground</code></td><td>斗技战场和排位菜单</td></tr>
-              <tr><td><code>other</code></td><td>主菜单等其它场景</td></tr>
-              <tr><td><code>idle</code></td><td>尚未登录时的标题</td></tr>
-            </tbody>
-          </table>
-          <p>模板里可以使用的占位符：</p>
-          <table>
-            <thead>
-              <tr><th>占位符</th><th>显示内容</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><code>{character}</code></td><td>当前角色名</td></tr>
-              <tr><td><code>{rank}</code></td><td>段位，例如 <code>Diamond 3</code>、<code>Master</code></td></tr>
-              <tr><td><code>{score}</code></td><td>带单位的分数，例如 <code>21680 LP</code>、<code>1850 MR</code></td></tr>
-              <tr><td><code>{lp}</code>、<code>{mr}</code></td><td>LP、MR 的原始数字</td></tr>
-              <tr><td><code>{mode_label}</code></td><td>斗技战场、训练中、格斗中心等场景名</td></tr>
-              <tr><td><code>{region}</code>、<code>{server}</code></td><td>格斗中心区域和服务器号</td></tr>
-              <tr><td><code>{population}</code></td><td>格斗中心当前人数</td></tr>
-              <tr><td><code>{count}</code>、<code>{capacity}</code></td><td>比赛间当前人数和容量</td></tr>
-              <tr><td><code>{p1}</code>、<code>{p2}</code></td><td>训练场双方角色名</td></tr>
-            </tbody>
-          </table>
-          <p>所有占位符都可以用在任意场景模板里，当前场景没有的值会自动留空。想让一段内容只在有值时出现，可以写成 <code>{?score}｜{score}{/score}</code>；想显示普通花括号，写 <code>{{</code> 和 <code>}}</code>。例如把训练场改成「正在训练春丽中」：</p>
-          <pre><code>"training": "街霸6 · 正在训练{character}中"</code></pre>
-          <p>或者把斗技战场换成更短的格式，没有段位或分数时整段自动省略，不会留下多余的分隔符：</p>
-          <pre><code>"fighting_ground": "街霸6｜{character}{?score}｜{score}{/score}"</code></pre>
-          <p>模板格式在 v0.5.0 升级为 v2：每个场景一条字符串模板，条件片段可以嵌套；旧的 v1 配置仍然兼容，会自动迁移。</p>
+          <h2 id="discipline">只相信验证过的来源</h2>
+          <p>找到实时选角字段之后，还有一步很容易被忽略：旧的匹配设置仍然可以提供一个「隆」。如果把它保留为界面读取失败时的备用来源，切换角色的空当就会再次出现那个一直没变的角色。最后的决定是只把经过验证的界面字段当作显示依据，其他候选值只写进诊断日志，不参与标题生成。从存档恢复角色时也一样，要检查当初的来源是否可信，来源不明的记录直接丢弃。</p>
+          <p>同样的克制出现在显示规则里。大师段位的 MR 还没初始化时，标题只写「Master」，既不显示 0 MR，也不拿 LP 顶替。配置读取偶尔失败时，继续使用上一份模板，而不是把默认配置写回去。系统时间被大幅调回过去时，轮询也会重新安排下一次读取，不必等时钟追上来。这些改动平时几乎感觉不到，却决定了工具在异常时机下会不会说出错误的话。</p>
 
-          <h2 id="install">安装与验证</h2>
-          <p>需要 Windows 版、Steam 版《街头霸王 6》，并先安装好能正常工作的 REFramework（游戏根目录里应当已经有一个由它提供的 <code>dinput8.dll</code>）。</p>
-          <ol>
-            <li>完全退出游戏，解压 <a href="https://github.com/gghfg/SF6SteamPresence/releases/tag/v0.6.0" target="_blank" rel="noopener">SF6SteamPresence-v0.6.0.zip</a>。</li>
-            <li>把解压后的 <code>reframework</code> 文件夹复制到游戏根目录，遇到同名文件选择合并或覆盖。</li>
-            <li>确认两个文件已经就位：<code>reframework\autorun\sf6_presence_probe.lua</code> 和 <code>reframework\plugins\SF6SteamPresenceBridge.dll</code>。</li>
-            <li>启动游戏并登录 CFN，首次运行会自动创建模板文件。</li>
-            <li>进入格斗中心、斗技战场或训练场，等几秒让好友列表刷新。</li>
-          </ol>
-          <p>之前装过旧版本的话，直接用压缩包里的两个文件覆盖即可，自定义模板保存在 <code>sf6_presence_config.json</code> 里，可以继续沿用。想确认加载的是不是 v0.6.0，可以在 <code>re2_framework_log.txt</code> 里搜索 <code>[SF6Probe]</code>，看到这一行就对了：</p>
-          <pre><code>[SF6Probe] loaded provider v0.6.0 (game-read-only)</code></pre>
-          <p><code>sf6_presence_bridge.log</code> 记录标题是否已经发给 Steam、Steam 是否确认；当前标题也会写进 <code>sf6_presence_current.json</code>。</p>
-
-          <h2 id="limits">只读，以及它的边界</h2>
-          <p>这个工具只读取游戏当前状态，并把一段文字交给 Steam 显示。它不会修改游戏存档、段位、LP、MR 或比赛数据，也不会替你匹配、发送聊天消息或操作角色。只想在本地生成标题、不让 Steam 更新时，可以只安装 Lua 文件，但正常使用建议两个都装。</p>
-          <p>它依赖 Steam 的内部接口，这部分并不是公开稳定的 API，源码里也明确标注了接口布局不正式且对版本敏感；Steam 更新后兼容性需要重新确认。另外，在线对局期间游戏可能会暂停刷新状态，回到菜单后会恢复。</p>
-
-          <h2 id="release">v0.6.0：哪些数据可以写进标题？</h2>
-          <p>v0.5.9 找到了会跟着选角变化的字段，却还留着一条退路：界面读不到时，旧的战斗设置也能返回角色。这样一来，菜单切换的空当，那个一直没变的隆又有机会出现。<strong>v0.6.0 优先读菜单横幅，其他未经确认的候选值只写诊断日志，不再用它们补位。</strong>从硬盘恢复角色时，也要检查它当初是从哪里读到的，来源不明就丢弃。
-          </p>
-          <p>分数也遵循同一条规则。测试里给隆一条大师记录，里面有 25000 LP，MR 却还没初始化。此时标题停在 <code>Street Fighter 6 · 隆 · Master</code>，既不写 0 MR，也不用 LP 顶替。这个例子来自模拟测试，不是大师账号的实机记录。</p>
-          <p>另外两项改动平时很难察觉。保存配置时，如果编辑器正占着文件，脚本会继续使用上一份模板，不会把默认配置写回去。系统时间大幅调回过去时，脚本也会重新安排下一次读取，不必等时钟追上原来的时间。两种情况都写进了离线测试。</p>
-          <p>项目用 <code>tests/run_provider_spec.py</code> 驱动 Lua 规格测试，覆盖标题生成、配置迁移、登录前状态、插件状态文件损坏处理等 8 组用例，在本版上全部通过。源码、安装包和后续更新都在 <a href="https://github.com/gghfg/SF6SteamPresence" target="_blank" rel="noopener">gghfg/SF6SteamPresence</a>，本版安装包的 SHA-256 是：</p>
-          <pre><code>87bd6e2fc4887d93a156e4556bd4b6bfd3325be2fba2a92905ad235d5e6788ce</code></pre>
+          <h2 id="takeaway">写在最后</h2>
+          <p>回头看，从最初的只读探针到现在的版本，真正推着项目前进的不是功能清单，而是几个反复出现的判断：不要把占位值当成事实；初始值正确不代表它会更新；来源越少、越明确，结果越可靠；只读的限制既是安全承诺，也是调试时难得的清晰边界。</p>
+          <p>源代码、测试以及每个版本的发布记录都在 <a href="https://github.com/gghfg/SF6SteamPresence" target="_blank" rel="noopener">GitHub 上的 SF6SteamPresence</a>。如果你也在做类似的状态读取，希望这些踩过的坑能帮你少走一点弯路。</p>
 
           <div class="article-end">
             <div class="author-mini">
               <img src="/assets/avatar.png" alt="" width="42" height="42">
               <div><strong>Bob</strong><span>写代码，也记录折腾。</span></div>
             </div>
-            <a class="btn btn-small btn-primary" href="https://github.com/gghfg/SF6SteamPresence/releases/tag/v0.6.0" target="_blank" rel="noopener">下载 v0.6.0 <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+            <a class="btn btn-small btn-primary" href="https://github.com/gghfg/SF6SteamPresence" target="_blank" rel="noopener">在 GitHub 查看源码 <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
           </div>
         </div>
 
         <aside class="toc" aria-label="文章目录">
           <p class="toc-label">目录</p>
-          <a href="#why">好友列表里的一行字</a>
-          <a href="#how">两个文件，各管一段</a>
-          <a href="#history">从日志到好友列表</a>
-          <a href="#selection">换了嘉米，还是隆？</a>
-          <a href="#template">自定义模板</a>
-          <a href="#install">安装与验证</a>
-          <a href="#limits">只读与边界</a>
-          <a href="#release">v0.6.0 的取舍</a>
+          <a href="#boundary">读取与显示分开</a>
+          <a href="#trust">看起来正确的值</a>
+          <a href="#selection">菜单换人了，数据没变</a>
+          <a href="#discipline">只信验证过的来源</a>
+          <a href="#takeaway">写在最后</a>
         </aside>
       </div>
 
