@@ -5,11 +5,19 @@
   <link href="https://gghfg.github.io/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://gghfg.github.io/" rel="alternate" type="text/html"/>
   <id>https://gghfg.github.io/</id>
-  <updated>2026-12-28T02:30:00+08:00</updated>
+  <updated>2027-01-03T00:40:00+08:00</updated>
   <author>
     <name>Bob</name>
     <uri>https://github.com/gghfg</uri>
   </author>
+  <entry>
+    <title>SF6 Steam Presence：把《街霸 6》的当前状态写进 Steam 好友列表</title>
+    <link href="https://gghfg.github.io/posts/sf6-steam-presence.html" rel="alternate" type="text/html"/>
+    <id>https://gghfg.github.io/posts/sf6-steam-presence.html</id>
+    <published>2027-01-03T00:40:00+08:00</published>
+    <updated>2027-01-03T00:40:00+08:00</updated>
+    <summary>用 REFramework 只读读取《街头霸王 6》的场景、角色、段位和积分，再通过原生桥接更新 Steam 好友列表状态：v0.6.0 的安装、模板与实现笔记。</summary>
+  </entry>
   <entry>
     <title>帧压 FramePress：把视频压缩搬进浏览器</title>
     <link href="https://gghfg.github.io/posts/framepress.html" rel="alternate" type="text/html"/>

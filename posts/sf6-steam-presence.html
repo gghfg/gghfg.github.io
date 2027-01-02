@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SF6 Steam Presence：把《街霸 6》的当前状态写进 Steam 好友列表 · Bob 的小站</title>
+  <meta name="description" content="SF6 Steam Presence v0.6.0 的安装与实现笔记：用 REFramework 只读读取《街头霸王 6》的场景、角色、段位和积分，再通过原生桥接更新 Steam 好友列表状态。">
+  <meta name="author" content="Bob">
+  <meta name="theme-color" content="#f5f0e6">
+  <link rel="canonical" href="https://gghfg.github.io/posts/sf6-steam-presence.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Bob 的小站">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="SF6 Steam Presence：把《街霸 6》的当前状态写进 Steam 好友列表 · Bob 的小站">
+  <meta property="og:description" content="SF6 Steam Presence v0.6.0 的安装与实现笔记：用 REFramework 只读读取《街头霸王 6》的场景、角色、段位和积分，再通过原生桥接更新 Steam 好友列表状态。">
+  <meta property="og:url" content="https://gghfg.github.io/posts/sf6-steam-presence.html">
+  <meta property="og:image" content="https://gghfg.github.io/assets/sf6-presence-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2027-01-03T00:40:00+08:00">
+  <meta property="article:author" content="Bob">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="Bob 的小站" href="/feed.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('bob-site-theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"></path>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.6 15.2A8.8 8.8 0 0 1 8.8 3.4a8.5 8.5 0 1 0 11.8 11.8z"></path>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16"></path>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"></path>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14m-6-6 6 6-6 6"></path>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"></circle>
+      <path d="M12 7.5V12l3 2"></path>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="M19 12H5m6 6-6-6 6-6"></path>
+    </symbol>
+    <symbol id="i-rss" viewBox="0 0 24 24">
+      <circle cx="5.5" cy="18.5" r="1.6" fill="currentColor" stroke="none"></circle>
+      <path d="M4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15"></path>
+    </symbol>
+  </svg>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="Bob 的小站 首页">
+        <span class="brand-mark" aria-hidden="true">B<span>.</span></span>
+        <span class="brand-copy"><strong>Bob 的小站</strong><small>NOTES &amp; PROJECTS</small></span>
+      </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a href="/">首页</a>
+        <a href="/posts.html" class="is-active" aria-current="page">文章</a>
+        <a href="/projects.html">项目</a>
+        <a href="/about.html">关于</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="切换深浅主题" title="切换深浅主题">
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+      </button>
+      <a class="icon-btn gh-link" href="https://github.com/gghfg" target="_blank" rel="noopener" aria-label="访问 GitHub @gghfg" title="GitHub @gghfg">
+        <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
+      </a>
+      <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
+        <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"></use></svg>
+        <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-progress" id="readingProgress" aria-hidden="true"><span></span></div>
+  <main id="main">
+    <article class="article wrap">
+      <header class="article-header">
+        <a class="back-link" href="/posts.html"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>全部文章</a>
+        <div class="article-meta">
+          <span class="meta-category">项目</span>
+          <time datetime="2027-01-03">2027 年 1 月 3 日</time>
+          <span>·</span>
+          <span>6 分钟阅读</span>
+        </div>
+        <h1>SF6 Steam Presence：<br>把《街霸 6》的当前状态写进 Steam 好友列表</h1>
+        <p class="article-lede">打开 Steam 好友列表，看到好友在玩《街头霸王 6》，能知道的事情通常只有一件：他在玩《街头霸王 6》。SF6 Steam Presence 想补全的是后半句——他正在格斗中心、在斗技战场用哪个角色，还是正在训练场练连段。</p>
+        <ul class="tag-list"><li>Street Fighter 6</li><li>REFramework</li><li>Steam</li><li>Lua</li><li>C++</li></ul>
+      </header>
+
+      <figure class="article-hero">
+        <img src="/assets/sf6-presence-cover.svg" alt="Steam 好友列表示意图：Street Fighter 6 的格斗中心、斗技战场和训练场三种状态，底部是 Lua 提供器到桥接 DLL 再到 Steam 的流程" width="1280" height="800">
+        <figcaption>Steam 好友列表里的游戏名一行会变成「Street Fighter 6 · 场景 · 角色 · 段位 / 积分」</figcaption>
+      </figure>
+
+      <div class="article-layout">
+        <div class="prose article-body">
+          <p>《街头霸王 6》在 Steam 上只提供一个固定的游戏名。你在格斗中心和人聊天、在斗技战场排位，或者在训练场反复练一个连段，对好友来说看起来都一样。 <a href="https://github.com/gghfg/SF6SteamPresence" target="_blank" rel="noopener">SF6 Steam Presence</a> 做的就是补全这一行字：通过 REFramework 读取游戏当前状态，再把「格斗中心 · 亚洲 10 号服务器」「杰米 · Diamond 3 · 21680 LP」这样的短标题交给 Steam，显示在好友列表里。最近它更新到了 v0.6.0。</p>
+
+          <h2 id="why">好友列表里多出来的一行字</h2>
+          <p>默认模板覆盖了六个常见位置，好友看到的状态大致是这样：</p>
+          <table>
+            <thead>
+              <tr><th>你在游戏里的位置</th><th>好友看到的状态示例</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>格斗中心</td><td><code>Street Fighter 6 · 格斗中心 · 亚洲 10 号服务器</code></td></tr>
+              <tr><td>斗技战场</td><td><code>Street Fighter 6 · 杰米 · Diamond 3 · 21680 LP</code></td></tr>
+              <tr><td>训练场</td><td><code>Street Fighter 6 · 训练中 · 春丽</code></td></tr>
+              <tr><td>比赛间</td><td><code>Street Fighter 6 · 比赛间 · 2 人</code></td></tr>
+              <tr><td>游历模式</td><td><code>Street Fighter 6 · 正在游玩游历模式</code></td></tr>
+              <tr><td>主菜单或尚未登录</td><td><code>Street Fighter 6</code></td></tr>
+            </tbody>
+          </table>
+          <p>格斗中心显示区域和服务器号，服务器信息还没加载好时只显示「格斗中心」；比赛间显示当前人数，还没进入具体房间时只显示「比赛间」。斗技战场显示当前角色、段位和 LP 或 MR；训练场显示当前训练角色。几个场景各有各的状态，不会把训练角色带到斗技战场。</p>
+          <p>Steam 这一行最多显示约 <strong>63 字节</strong>，中文通常一个字占 3 字节，所以标题必须很短。文字太长时会在完整字符处截断，不会把中文切成乱码。</p>
+
+          <h2 id="how">两个文件，各管一段</h2>
+          <p>安装包里其实只有两个需要放进游戏目录的文件，它们的分工很清楚：</p>
+          <ul>
+            <li><code>reframework/autorun/sf6_presence_probe.lua</code>：Lua 状态提供器。REFramework 自动加载它，读取当前场景和对应信息，按模板生成标题，写到 <code>reframework/data/sf6_presence_current.json</code>，同时负责模板热重载和状态记忆。</li>
+            <li><code>reframework/plugins/SF6SteamPresenceBridge.dll</code>：原生桥接。它不读游戏内存、不挂钩游戏函数，只读取提供器写出的标题，再通过 Steam 的共享连接更新好友列表里的 <code>game_extra_info</code>，并把发送结果写进日志。</li>
+          </ul>
+          <p>提供器不调用 Steam、不发送网络请求，只写 REFramework 日志和 <code>reframework/data/</code> 下的几个 JSON 文件；桥接则只处理「把标题交给 Steam」这一件事。分开之后，场景识别和模板逻辑可以在 Lua 里快速迭代，原生部分保持很小。</p>
+          <div class="callout">
+            <strong>一些容易忽略的细节</strong>
+            <p>场景按 REFramework 流程类型的类名识别（例如 <code>BattleHubFlowMap</code>、<code>TrainingFlowMap</code>），不依赖某个版本实测出来的流程 ID。训练场 P1 和斗技战场的确认角色分开记忆，所以训练角色不会顶替排位角色；未登录时只使用 <code>idle</code> 模板，哪怕是重启后已经恢复了角色记忆也一样。桥接还会忽略上一次游戏进程留下的旧标题，等待本会话的提供器重新发布。</p>
+          </div>
+
+          <h2 id="template">把标题改成自己的样子</h2>
+          <p>首次运行后会在游戏目录自动生成 <code>Street Fighter 6\reframework\data\sf6_presence_config.json</code>。它是 UTF-8 JSON，保存后不用重启游戏，通常约 2 秒就会生效。</p>
+          <p>配置按场景分键，每个场景一条模板：</p>
+          <table>
+            <thead>
+              <tr><th>配置键</th><th>对应场景</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>battle_hub</code></td><td>格斗中心</td></tr>
+              <tr><td><code>custom_room</code></td><td>比赛间</td></tr>
+              <tr><td><code>world_tour</code></td><td>游历模式</td></tr>
+              <tr><td><code>training</code></td><td>训练场</td></tr>
+              <tr><td><code>fighting_ground</code></td><td>斗技战场和排位菜单</td></tr>
+              <tr><td><code>other</code></td><td>主菜单等其它场景</td></tr>
+              <tr><td><code>idle</code></td><td>尚未登录时的标题</td></tr>
+            </tbody>
+          </table>
+          <p>模板里可以使用的占位符：</p>
+          <table>
+            <thead>
+              <tr><th>占位符</th><th>显示内容</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>{character}</code></td><td>当前角色名</td></tr>
+              <tr><td><code>{rank}</code></td><td>段位，例如 <code>Diamond 3</code>、<code>Master</code></td></tr>
+              <tr><td><code>{score}</code></td><td>带单位的分数，例如 <code>21680 LP</code>、<code>1850 MR</code></td></tr>
+              <tr><td><code>{lp}</code>、<code>{mr}</code></td><td>LP、MR 的原始数字</td></tr>
+              <tr><td><code>{mode_label}</code></td><td>斗技战场、训练中、格斗中心等场景名</td></tr>
+              <tr><td><code>{region}</code>、<code>{server}</code></td><td>格斗中心区域和服务器号</td></tr>
+              <tr><td><code>{population}</code></td><td>格斗中心当前人数</td></tr>
+              <tr><td><code>{count}</code>、<code>{capacity}</code></td><td>比赛间当前人数和容量</td></tr>
+              <tr><td><code>{p1}</code>、<code>{p2}</code></td><td>训练场双方角色名</td></tr>
+            </tbody>
+          </table>
+          <p>所有占位符都可以用在任意场景模板里，当前场景没有的值会自动留空。想让一段内容只在有值时出现，可以写成 <code>{?score}｜{score}{/score}</code>；想显示普通花括号，写 <code>{{</code> 和 <code>}}</code>。例如把训练场改成「正在训练春丽中」：</p>
+          <pre><code>"training": "街霸6 · 正在训练{character}中"</code></pre>
+          <p>或者把斗技战场换成更短的格式，没有段位或分数时整段自动省略，不会留下多余的分隔符：</p>
+          <pre><code>"fighting_ground": "街霸6｜{character}{?score}｜{score}{/score}"</code></pre>
+          <p>模板格式在 v0.5.0 升级为 v2：每个场景一条字符串模板，条件片段可以嵌套；旧的 v1 配置仍然兼容，会自动迁移。</p>
+
+          <h2 id="install">安装与验证</h2>
+          <p>需要 Windows 版、Steam 版《街头霸王 6》，并先安装好能正常工作的 REFramework（游戏根目录里应当已经有一个由它提供的 <code>dinput8.dll</code>）。</p>
+          <ol>
+            <li>完全退出游戏，解压 <a href="https://github.com/gghfg/SF6SteamPresence/releases/tag/v0.6.0" target="_blank" rel="noopener">SF6SteamPresence-v0.6.0.zip</a>。</li>
+            <li>把解压后的 <code>reframework</code> 文件夹复制到游戏根目录，遇到同名文件选择合并或覆盖。</li>
+            <li>确认两个文件已经就位：<code>reframework\autorun\sf6_presence_probe.lua</code> 和 <code>reframework\plugins\SF6SteamPresenceBridge.dll</code>。</li>
+            <li>启动游戏并登录 CFN，首次运行会自动创建模板文件。</li>
+            <li>进入格斗中心、斗技战场或训练场，等几秒让好友列表刷新。</li>
+          </ol>
+          <p>之前装过旧版本的话，直接用压缩包里的两个文件覆盖即可，自定义模板保存在 <code>sf6_presence_config.json</code> 里，可以继续沿用。想确认加载的是不是 v0.6.0，可以在 <code>re2_framework_log.txt</code> 里搜索 <code>[SF6Probe]</code>，看到这一行就对了：</p>
+          <pre><code>[SF6Probe] loaded provider v0.6.0 (game-read-only)</code></pre>
+          <p><code>sf6_presence_bridge.log</code> 记录标题是否已经发给 Steam、Steam 是否确认；当前标题也会写进 <code>sf6_presence_current.json</code>。</p>
+
+          <h2 id="limits">只读，以及它的边界</h2>
+          <p>这个工具只读取游戏当前状态，并把一段文字交给 Steam 显示。它不会修改游戏存档、段位、LP、MR 或比赛数据，也不会替你匹配、发送聊天消息或操作角色。只想在本地生成标题、不让 Steam 更新时，可以只安装 Lua 文件，但正常使用建议两个都装。</p>
+          <p>它依赖 Steam 的内部接口，这部分并不是公开稳定的 API，源码里也明确标注了接口布局不正式且对版本敏感；Steam 更新后兼容性需要重新确认。另外，在线对局期间游戏可能会暂停刷新状态，回到菜单后会恢复。</p>
+
+          <h2 id="release">v0.6.0：一份给使用者的说明</h2>
+          <p>v0.6.0 把说明文档改写成了面向使用者的版本：安装步骤、默认显示、模板语法、占位符表、日志排查、升级与卸载都收进了一篇 README，不再混着开发阶段的走访记录。Lua 状态提供器和桥接 DLL 也同步更新了，模板格式仍是 v2，已有配置可以继续用。</p>
+          <p>项目用 <code>tests/run_provider_spec.py</code> 驱动 Lua 规格测试，覆盖标题生成、配置迁移、登录前状态、损坏存档恢复等 8 组用例，在本版上全部通过。源码、安装包和后续更新都在 <a href="https://github.com/gghfg/SF6SteamPresence" target="_blank" rel="noopener">gghfg/SF6SteamPresence</a>，本版安装包的 SHA-256 是：</p>
+          <pre><code>87bd6e2fc4887d93a156e4556bd4b6bfd3325befba2a92905ad235d5e6788ce</code></pre>
+
+          <div class="article-end">
+            <div class="author-mini">
+              <img src="/assets/avatar.png" alt="" width="42" height="42">
+              <div><strong>Bob</strong><span>写代码，也记录折腾。</span></div>
+            </div>
+            <a class="btn btn-small btn-primary" href="https://github.com/gghfg/SF6SteamPresence/releases/tag/v0.6.0" target="_blank" rel="noopener">下载 v0.6.0 <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+          </div>
+        </div>
+
+        <aside class="toc" aria-label="文章目录">
+          <p class="toc-label">目录</p>
+          <a href="#why">好友列表里的一行字</a>
+          <a href="#how">两个文件，各管一段</a>
+          <a href="#template">自定义模板</a>
+          <a href="#install">安装与验证</a>
+          <a href="#limits">只读与边界</a>
+          <a href="#release">v0.6.0 说明</a>
+        </aside>
+      </div>
+
+      <nav class="post-nav" aria-label="继续阅读">
+        <a class="post-nav-link" href="/posts/github-pages.html"><span>← 上一篇</span><strong>把项目放上 GitHub Pages：根域名、构建与部署的几条笔记</strong></a>
+        <a class="post-nav-link next" href="/posts.html"><span>回到列表 →</span><strong>全部文章</strong></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="Bob 的小站 首页">
+        <span class="brand-mark" aria-hidden="true">B<span>.</span></span>
+        <span class="brand-copy"><strong>Bob 的小站</strong><small>NOTES &amp; PROJECTS</small></span>
+      </a>
+      <p>把想法做成工具，把过程写成文章。这里放着我的在线项目、使用说明和一些折腾笔记。</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <p class="footer-label">逛逛</p>
+        <a href="/">首页</a>
+        <a href="/posts.html">文章</a>
+        <a href="/projects.html">项目</a>
+        <a href="/about.html">关于</a>
+      </div>
+      <div>
+        <p class="footer-label">项目</p>
+        <a href="https://gghfg.github.io/framepress/" target="_blank" rel="noopener">帧压 FramePress ↗</a>
+        <a href="https://gghfg.github.io/sppractice/" target="_blank" rel="noopener">小鹤双拼练习 ↗</a>
+        <a href="https://github.com/gghfg" target="_blank" rel="noopener">GitHub @gghfg ↗</a>
+      </div>
+      <div>
+        <p class="footer-label">订阅</p>
+        <a href="/feed.xml">RSS / Atom</a>
+        <a href="/posts/github-pages.html">这个站怎么搭的</a>
+        <a href="/sitemap.xml">站点地图</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 Bob · 用 HTML / CSS / JS 手写</span>
+    <span>托管在 GitHub Pages · 无追踪脚本</span>
+  </div>
+</footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

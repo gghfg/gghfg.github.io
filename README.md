@@ -13,10 +13,11 @@
 ## 这里有什么
 
 - **博客式首页**：个人介绍、置顶项目、最新文章、自动上线的幕后笔记。
-- **三篇文章**：
+- **四篇文章**：
   - 帧压 FramePress：把视频压缩搬进浏览器
   - 小鹤双拼练习：把键位练成肌肉记忆
   - 把项目放上 GitHub Pages：根域名、构建与部署的几条笔记
+  - SF6 Steam Presence：把《街霸 6》的当前状态写进 Steam 好友列表
 - **项目入口**：帧压 FramePress 与小鹤双拼练习，分别位于 `/framepress/` 和 `/sppractice/`。
 - **关于页**：简短介绍、站点技术栈与常用入口。
 - **细节**：深浅主题切换、移动端折叠菜单、文章阅读进度条、文章目录、响应式布局、Atom 订阅与站点地图。
@@ -33,7 +34,8 @@ gghfg.github.io/
 ├─ posts/
 │  ├─ framepress.html         帧压项目文章
 │  ├─ shuangpin.html          小鹤双拼文章
-│  └─ github-pages.html       GitHub Pages 部署笔记
+│  ├─ github-pages.html       GitHub Pages 部署笔记
+│  └─ sf6-steam-presence.html SF6 Steam Presence 文章
 ├─ assets/                    头像、项目封面、icon、文章配图
 ├─ styles.css                 整站样式与深浅主题变量
 ├─ app.js                     主题切换、移动菜单、阅读进度

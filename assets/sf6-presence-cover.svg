@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" role="img" aria-labelledby="title desc">
+  <title id="title">SF6 Steam Presence 封面</title>
+  <desc id="desc">一个 Steam 好友列表窗口，显示 Street Fighter 6 的格斗中心、斗技战场和训练场状态，底部写着 Lua 状态提供器到 C++ 桥接再到 Steam。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1e8d9"/>
+      <stop offset="1" stop-color="#e4d5be"/>
+    </linearGradient>
+    <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#f7f0e4"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#42362b" opacity="0.13"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="800" fill="url(#bg)"/>
+  <rect width="1280" height="800" fill="url(#dots)"/>
+  <circle cx="1120" cy="140" r="230" fill="#dca85d" opacity="0.36"/>
+  <circle cx="130" cy="705" r="280" fill="#3c7265" opacity="0.22"/>
+  <circle cx="1190" cy="700" r="90" fill="none" stroke="#b9552f" stroke-width="3" opacity="0.35"/>
+  <circle cx="1190" cy="700" r="48" fill="none" stroke="#b9552f" stroke-width="3" opacity="0.25"/>
+  <g transform="translate(150 118)">
+    <rect x="14" y="20" width="980" height="536" rx="30" fill="#3a2b1d" opacity="0.12"/>
+    <rect width="980" height="536" rx="30" fill="url(#window)" stroke="#3a2b1d" stroke-opacity="0.18" stroke-width="2"/>
+    <path d="M0 82h980" stroke="#3a2b1d" stroke-opacity="0.12" stroke-width="2"/>
+    <circle cx="48" cy="42" r="8" fill="#d77654"/>
+    <circle cx="76" cy="42" r="8" fill="#dfb45f"/>
+    <circle cx="104" cy="42" r="8" fill="#60927f"/>
+    <text x="132" y="49" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="21" font-weight="700" fill="#3a2b1d">Steam 好友列表</text>
+    <rect x="790" y="25" width="156" height="34" rx="17" fill="#e8efe6"/>
+    <circle cx="814" cy="42" r="6" fill="#5f9a7b"/>
+    <text x="830" y="48" font-family="'Cascadia Code', Consolas, monospace" font-size="16" fill="#4e7a62">online</text>
+    <g transform="translate(44 112)">
+      <circle cx="40" cy="40" r="40" fill="#241c16"/>
+      <text x="40" y="49" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#f4d7b4">SF6</text>
+      <text x="104" y="30" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="21" font-weight="700" fill="#2a2119">Street Fighter 6</text>
+      <text x="104" y="62" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="22" fill="#5c4c3d">Street Fighter 6 · 格斗中心 · 亚洲 10 号服务器</text>
+      <rect x="742" y="20" width="150" height="36" rx="18" fill="#f1dfc6"/>
+      <text x="817" y="45" text-anchor="middle" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#8a5a2b">格斗中心</text>
+    </g>
+    <path d="M44 198h892" stroke="#3a2b1d" stroke-opacity="0.1" stroke-width="2"/>
+    <g transform="translate(44 216)">
+      <circle cx="40" cy="40" r="40" fill="#3c7265"/>
+      <text x="40" y="49" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#f7f0e4">SF6</text>
+      <text x="104" y="30" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="21" font-weight="700" fill="#2a2119">Street Fighter 6</text>
+      <text x="104" y="62" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="22" fill="#5c4c3d">Street Fighter 6 · 杰米 · Diamond 3 · 21680 LP</text>
+      <rect x="742" y="20" width="150" height="36" rx="18" fill="#dcebe2"/>
+      <text x="817" y="45" text-anchor="middle" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#35624f">斗技战场</text>
+    </g>
+    <path d="M44 302h892" stroke="#3a2b1d" stroke-opacity="0.1" stroke-width="2"/>
+    <g transform="translate(44 320)">
+      <circle cx="40" cy="40" r="40" fill="#b9552f"/>
+      <text x="40" y="49" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#fff4e6">SF6</text>
+      <text x="104" y="30" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="21" font-weight="700" fill="#2a2119">Street Fighter 6</text>
+      <text x="104" y="62" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="22" fill="#5c4c3d">Street Fighter 6 · 训练中 · 春丽</text>
+      <rect x="742" y="20" width="150" height="36" rx="18" fill="#f0dfd2"/>
+      <text x="817" y="45" text-anchor="middle" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#8a4428">训练场</text>
+    </g>
+    <rect x="44" y="424" width="892" height="76" rx="18" fill="#241c16"/>
+    <text x="74" y="470" font-family="'Cascadia Code', Consolas, monospace" font-size="19" fill="#e9dcc8">sf6_presence_probe.lua  <tspan fill="#e6b66b">→</tspan>  SF6SteamPresenceBridge.dll  <tspan fill="#e6b66b">→</tspan>  Steam</text>
+  </g>
+  <text x="64" y="694" font-family="'Cascadia Code', Consolas, monospace" font-size="16" letter-spacing="3" fill="#6f5f4f">GGHFG.GITHUB.IO / NOTES</text>
+</svg>
